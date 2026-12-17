@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>QUEST DECK // Arcade Task List</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- First-Entry Name Modal -->
+  <div id="name-modal" class="modal-overlay hidden">
+    <div class="arcade-panel modal-card">
+      <p class="topic-header modal-tag">NEW CHALLENGER</p>
+      <h2 class="topic-header modal-title">ENTER YOUR NAME</h2>
+      <p class="subtext">Begin as Peasant Rabble and ascend to Emperor.</p>
+      <form id="name-form">
+        <input
+          id="player-name-input"
+          class="player-input"
+          type="text"
+          maxlength="24"
+          placeholder="HERO NAME..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-primary">START QUEST</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pixel Armory Modal -->
+  <div id="armory-modal" class="modal-overlay hidden">
+    <div class="arcade-panel modal-card armory-card">
+      <div class="modal-top-bar">
+        <h2 class="topic-header modal-title">PIXEL ARMORY</h2>
+        <button id="close-armory" type="button" class="btn-close" aria-label="Close Armory">X</button>
+      </div>
+      <div class="armory-wallet">
+        <span class="gold-pill" id="armory-gold">0 G</span>
+        <span class="bag-chip" id="armory-shields">SHIELDS: 0</span>
+        <span class="bag-chip" id="armory-elixirs">ELIXIRS: 0</span>
+      </div>
+
+      <div id="elixir-bar" class="elixir-bar hidden">
+        <span id="elixir-status-text">2x XP Elixir ready!</span>
+        <button id="btn-drink-elixir" type="button" class="btn-drink">DRINK</button>
+      </div>
+
+      <div id="shop-list" class="shop-list"></div>
+    </div>
+  </div>
+
+  <!-- Hero Stats Modal -->
+  <div id="stats-modal" class="modal-overlay hidden">
+    <div class="arcade-panel modal-card stats-card">
+      <div class="modal-top-bar">
+        <h2 class="topic-header modal-title">HERO STATS</h2>
+        <button id="close-stats" type="button" class="btn-close" aria-label="Close Stats">X</button>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+    </div>
+  </div>
+
+  <!-- Main Mobile Shell -->
+  <div class="mobile-shell">
+    <!-- Top HUD: Alt Font Name + Tier at Top-Left, XP Bar directly below -->
+    <header class="hud-header">
+      <div class="hud-left">
+        <div class="identity-row">
+          <span id="hud-name" class="player-name">HERO</span>
+          <span id="hud-tier" class="tier-badge topic-header">PEASANT RABBLE</span>
+        </div>
+
+        <div class="xp-wrapper">
+          <div class="xp-meta">
+            <span id="hud-level" class="level-label">LV. 1</span>
+            <span id="hud-xp-text" class="xp-numbers">0 / 100 XP</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="hud-xp-fill" class="xp-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="streak-row">
+          <span id="hud-streak" class="streak-badge">STREAK: 1.0x</span>
+          <span id="hud-gold" class="gold-pill-sm">0 G</span>
+          <span id="hud-elixir-pill" class="elixir-active-pill hidden">2x XP</span>
+          <span id="hud-streak-status" class="streak-hint">Clear 1 quest to boost</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="score-box">
+          <span class="score-caption topic-header">SCORE</span>
+          <span id="hud-score" class="score-value topic-header">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Compact Quick Bar -->
+    <nav class="hud-actions">
+      <button id="open-armory" type="button" class="btn-nav">ARMORY</button>
+      <button id="open-stats" type="button" class="btn-nav">STATS</button>
+      <button id="sfx-toggle" type="button" class="btn-nav btn-sfx">SFX: ON</button>
+    </nav>
+
+    <!-- Hades-style / Failure Popup Banner -->
+    <div id="toast-banner" class="toast-banner hidden">
+      <div id="toast-kicker" class="toast-kicker topic-header">BOON GRANTED</div>
+      <div id="toast-body" class="toast-body"></div>
+    </div>
+
+    <!-- New Quest Composer -->
+    <section class="arcade-panel composer-card">
+      <div class="panel-header topic-header">NEW QUEST</div>
+      <form id="task-form">
+        <input
+          id="task-title-input"
+          type="text"
+          maxlength="120"
+          autocomplete="off"
+          required
+        />
+
+        <div class="difficulty-grid" role="radiogroup" aria-label="Difficulty rating">
+          <button type="button" class="diff-btn active" data-diff="1">
+            <span class="diff-name">EASY</span>
+            <span class="diff-mult">1.0x</span>
+          </button>
+          <button type="button" class="diff-btn" data-diff="2">
+            <span class="diff-name">MED</span>
+            <span class="diff-mult">1.5x</span>
+          </button>
+          <button type="button" class="diff-btn" data-diff="3">
+            <span class="diff-name">HARD</span>
+            <span class="diff-mult">2.25x</span>
+          </button>
+          <button type="button" class="diff-btn" data-diff="4">
+            <span class="diff-name">BOSS</span>
+            <span class="diff-mult">3.5x</span>
+          </button>
+        </div>
+
+        <!-- Boss Weak-Point Builder (visible only when BOSS is selected) -->
+        <div id="boss-builder" class="boss-builder hidden">
+          <div class="mini-label topic-header">BOSS WEAK POINTS (100 HP EACH)</div>
+          <div class="subtask-add-row">
+            <input
+              id="boss-sub-input"
+              type="text"
+              maxlength="80"
+              autocomplete="off"
+            />
+            <button id="boss-sub-add" type="button" class="btn-chip-add">+ ADD</button>
+          </div>
+          <div id="boss-sub-chips" class="boss-sub-chips"></div>
+        </div>
+
+        <!-- Time Limit Selector -->
+        <div class="timer-picker">
+          <div class="mini-label-row">
+            <span class="mini-label">TIME LIMIT:</span>
+            <span id="penalty-preview" class="penalty-preview hidden">FAIL: -25 XP</span>
+          </div>
+          <div class="timer-grid">
+            <button type="button" class="timer-btn active" data-mins="0">NONE</button>
+            <button type="button" class="timer-btn" data-mins="30">30M</button>
+            <button type="button" class="timer-btn" data-mins="60">1H</button>
+            <button type="button" class="timer-btn" data-mins="360">6H</button>
+            <button type="button" class="timer-btn" data-mins="1440">24H</button>
+            <button type="button" class="timer-btn" data-mins="custom">MIN</button>
+          </div>
+          <input
+            id="custom-mins-input"
+            class="custom-mins-input hidden"
+            type="number"
+            min="1"
+            max="43200"
+          />
+        </div>
+
+        <div class="composer-footer">
+          <div class="reward-preview">
+            <strong id="preview-score">+100 PTS</strong> |
+            <strong id="preview-xp">+50 XP</strong> |
+            <strong id="preview-gold" class="gold-txt">+25 G</strong>
+          </div>
+          <button type="submit" class="btn-primary btn-add">+ ADD QUEST</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Quest Board -->
+    <main class="quest-section">
+      <div class="section-header topic-header">
+        <span>QUEST LOG</span>
+        <span id="quest-count">0 ACTIVE</span>
+      </div>
+      <ul id="task-list" class="task-list"></ul>
+    </main>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Local SQLite database & journal files
+arcade_tasks.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.*
+
+# Windows & VS Code clutter
+Thumbs.db
+desktop.ini
+.vscode/
+*.log
